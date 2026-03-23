@@ -30,7 +30,8 @@ func GetTemperature(city string, token string) (*TemperatureResponse, *http2.Htt
 	query.Add("aqi", "no")
 	urlBuilder.RawQuery = query.Encode()
 
-	resp, err := http2.RequestWithTimeout(10*time.Second, "GET", urlBuilder.String(), nil)
+	client := http.Client{Timeout: 10 * time.Second}
+	resp, err := client.Get(urlBuilder.String())
 	if err != nil {
 		fmt.Println("Error: ", err)
 		return nil, http2.NewHttpError("Temperature request error", http.StatusBadRequest)
