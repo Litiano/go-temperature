@@ -6,6 +6,7 @@ import (
 	http2 "go-gcp-cloud-run/infra/http"
 	"go-gcp-cloud-run/infra/temperature"
 	"net/http"
+	"net/url"
 	"time"
 )
 
@@ -22,8 +23,14 @@ type TemperatureResponse struct {
 }
 
 func GetTemperature(city string, token string) (*TemperatureResponse, *http2.HttpError) {
-	url := fmt.Sprintf("https://api.weatherapi.com/v1/current.json?key=%s&q=%s&aqi=no", token, city)
-	resp, err := http2.RequestWithTimeout(10*time.Second, "GET", url, nil)
+	urlBuilder, _ := url.Parse("https://api.weatherapi.com/v1/current.json")
+	query := urlBuilder.Query()
+	query.Add("q", city)
+	query.Add("key", token)
+	query.Add("aqi", "no")
+	urlBuilder.RawQuery = query.Encode()
+
+	resp, err := http2.RequestWithTimeout(10*time.Second, "GET", urlBuilder.String(), nil)
 	if err != nil {
 		fmt.Println("Error: ", err)
 		return nil, http2.NewHttpError("Temperature request error", http.StatusBadRequest)
